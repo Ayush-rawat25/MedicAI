@@ -73,7 +73,7 @@ Answer the doctor's question above using ONLY the patient records provided. Do n
             answer = self.llm_service.generate(
                 system_prompt=self.system_prompt,
                 user_prompt=user_prompt,
-                num_ctx=8192,
+                num_ctx=12384,
             )
 
             generation_time = (

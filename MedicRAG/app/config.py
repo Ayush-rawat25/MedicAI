@@ -1,7 +1,10 @@
-
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+APP_DIR = Path(__file__).resolve().parent
+RAG_ENV_FILE = APP_DIR / ".env"
 
 
 class Settings(BaseSettings):
@@ -29,15 +32,18 @@ class Settings(BaseSettings):
     CHUNK_SIZE: int = 500
     CHUNK_OVERLAP: int = 50
 
-    # Ollama Configuration
+    # Ollama Generation Configuration
     OLLAMA_HOST: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3.2:3b"
+    GENERATION_NUM_CTX: int = 12288
+    GENERATION_NUM_PREDICT: int = 1024
+    GENERATION_TEMPERATURE: float = 0.1
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=RAG_ENV_FILE,
         env_file_encoding="utf-8",
         case_sensitive=True,
-        extra="ignore"
+        extra="ignore",
     )
 
 

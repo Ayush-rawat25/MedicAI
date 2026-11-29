@@ -17,12 +17,21 @@ class LLMServiceError(Exception):
 
 class LLMService:
 
-    def __init__(self):
-        self.client = ollama.Client(
-            host=settings.OLLAMA_HOST
-        )
+    def __init__(
+        self,
+        model: Optional[str] = None,
+        host: Optional[str] = None,
+        default_num_ctx: Optional[int] = None,
+        default_num_predict: Optional[int] = None,
+    ):
+        self.host = host or settings.OLLAMA_HOST
+        self.model = model or settings.OLLAMA_MODEL
+        self.default_num_ctx = default_num_ctx
+        self.default_num_predict = default_num_predict
 
-        self.model = settings.OLLAMA_MODEL
+        self.client = ollama.Client(
+            host=self.host
+        )
 
     def generate(
         self,
@@ -30,25 +39,36 @@ class LLMService:
         user_prompt: str,
         temperature: float = 0.1,
         *,
+        model: Optional[str] = None,
         json_mode: bool = False,
         num_ctx: Optional[int] = None,
         num_predict: Optional[int] = None,
     ) -> str:
         """
-        Generate a response using the configured Ollama model.
+        Generate a response using the configured or overridden Ollama model.
         """
+        target_model = model or self.model
+        resolved_num_ctx = (
+            num_ctx if num_ctx is not None else self.default_num_ctx
+        )
+        resolved_num_predict = (
+            num_predict
+            if num_predict is not None
+            else self.default_num_predict
+        )
+
         options: dict[str, Any] = {
             "temperature": temperature,
         }
 
-        if num_ctx is not None:
-            options["num_ctx"] = num_ctx
+        if resolved_num_ctx is not None:
+            options["num_ctx"] = resolved_num_ctx
 
-        if num_predict is not None:
-            options["num_predict"] = num_predict
+        if resolved_num_predict is not None:
+            options["num_predict"] = resolved_num_predict
 
         chat_kwargs: dict[str, Any] = {
-            "model": self.model,
+            "model": target_model,
             "messages": [
                 {
                     "role": "system",
@@ -79,10 +99,12 @@ class LLMService:
             )
 
             logger.info(
-                "[OLLAMA] model=%s json_mode=%s prompt_eval=%.2fs "
-                "eval=%.2fs total=%.2fs",
-                self.model,
+                "[OLLAMA] model=%s json_mode=%s num_ctx=%s num_predict=%s "
+                "prompt_eval=%.2fs eval=%.2fs total=%.2fs",
+                target_model,
                 json_mode,
+                resolved_num_ctx,
+                resolved_num_predict,
                 prompt_eval_sec,
                 eval_sec,
                 total_sec,
