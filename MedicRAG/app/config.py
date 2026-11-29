@@ -31,7 +31,7 @@ class Settings(BaseSettings):
 
     # Ollama Configuration
     OLLAMA_HOST: str = "http://localhost:11434"
-    OLLAMA_MODEL: str = "llama3.1:8b"
+    OLLAMA_MODEL: str = "llama3.2:3b"
 
     model_config = SettingsConfigDict(
         env_file=".env",

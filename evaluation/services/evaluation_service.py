@@ -807,6 +807,7 @@ Do not return additional keys.
                 {
                     "fact_id": fact.fact_id,
                     "description": fact.description,
+                    "expected_representation": fact.expected_representation,
                     "category": fact.category,
                     "priority": fact.priority,
                     "source_record_ids": fact.source_record_ids,

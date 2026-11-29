@@ -52,31 +52,30 @@ class ChromaStore:
                 raise ChromaStoreError("Embedding contains invalid values.")
 
     @staticmethod
-    def _validate_utc_timestamp(value: str | None) -> None:
-        """Require an ISO-8601 timestamp with an explicit timezone."""
-        if value is None:
-            return
+    def _validate_utc_timestamp(value: str | None) -> datetime | None:
+        if not value:
+            return None
         try:
-            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-            if parsed.tzinfo is None or parsed.utcoffset() is None:
-                raise ValueError("Timestamp must include a timezone.")
-        except ValueError as exc:
-            raise ChromaStoreError(
-                "Timestamp must be ISO-8601 with a timezone, e.g. 2020-08-28T11:13:21Z."
-            ) from exc
+            cleaned = value.strip()
+            if len(cleaned) == 10 and "T" not in cleaned:
+                cleaned = f"{cleaned}T00:00:00+00:00"
+            else:
+                cleaned = cleaned.replace("Z", "+00:00")
 
-    @staticmethod
-    def _timestamp_is_before(record_date: str | None, cutoff: str) -> bool:
-        if not record_date:
-            return False
-        try:
-            record_dt = datetime.fromisoformat(record_date.replace("Z", "+00:00"))
-            cutoff_dt = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
-            if record_dt.tzinfo is None or cutoff_dt.tzinfo is None:
-                return False
-            return record_dt < cutoff_dt
+            parsed = datetime.fromisoformat(cleaned)
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                return None
+            return parsed.astimezone(timezone.utc)
         except ValueError:
+            return None
+
+    @classmethod
+    def _timestamp_is_before(cls, record_date: str | None, cutoff: str) -> bool:
+        record_dt = cls._validate_utc_timestamp(record_date)
+        cutoff_dt = cls._validate_utc_timestamp(cutoff)
+        if record_dt is None or cutoff_dt is None:
             return False
+        return record_dt < cutoff_dt
 
     @staticmethod
     def _build_where_filter(

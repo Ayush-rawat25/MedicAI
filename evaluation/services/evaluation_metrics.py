@@ -273,11 +273,21 @@ def calculate_critical_fact_errors(
     A critical fact error is counted once per reference fact.
     """
 
-    priority_by_id = {
-        fact["fact_id"]: fact.get("priority", "medium")
-        for fact in reference_facts
-        if fact.get("fact_id")
+    priority_map_from_importance = {
+        "urgent": "critical",
     }
+
+    priority_by_id: dict[str, str] = {}
+    for fact in reference_facts:
+        fact_id = fact.get("fact_id")
+        if not fact_id:
+            continue
+
+        raw_level = fact.get("priority") or fact.get("importance") or "medium"
+        normalized = str(raw_level).strip().lower()
+        priority_by_id[fact_id] = priority_map_from_importance.get(
+            normalized, normalized
+        )
 
     critical_priorities = {"critical", "high"}
 

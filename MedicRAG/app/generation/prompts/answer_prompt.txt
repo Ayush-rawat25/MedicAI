@@ -46,5 +46,6 @@ ANSWER FORMAT:
   be explained.
 - Do not unnecessarily repeat the entire medical history.
 - Do not claim that you reviewed records that were not supplied.
+- Address every part of the doctor's question across all relevant categories present in the records.
 
 The answer must be grounded in the supplied records.

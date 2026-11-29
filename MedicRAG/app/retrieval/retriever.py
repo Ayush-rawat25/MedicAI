@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 from app.config import settings
@@ -30,17 +30,30 @@ class Retriever:
             raise ValueError("Similarity threshold must be between 0 and 1.")
 
     @staticmethod
-    def _timestamp_is_before(value: str | None, cutoff: str) -> bool:
+    def _parse_utc_timestamp(value: str | None) -> datetime | None:
         if not value:
-            return False
+            return None
         try:
-            timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
-            cutoff_dt = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
-            if timestamp.tzinfo is None or cutoff_dt.tzinfo is None:
-                return False
-            return timestamp < cutoff_dt
+            cleaned = value.strip()
+            if len(cleaned) == 10 and "T" not in cleaned:
+                cleaned = f"{cleaned}T00:00:00+00:00"
+            else:
+                cleaned = cleaned.replace("Z", "+00:00")
+
+            parsed = datetime.fromisoformat(cleaned)
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                return None
+            return parsed.astimezone(timezone.utc)
         except ValueError:
+            return None
+
+    @classmethod
+    def _timestamp_is_before(cls, value: str | None, cutoff: str) -> bool:
+        record_dt = cls._parse_utc_timestamp(value)
+        cutoff_dt = cls._parse_utc_timestamp(cutoff)
+        if record_dt is None or cutoff_dt is None:
             return False
+        return record_dt < cutoff_dt
 
     def retrieve(
         self,
