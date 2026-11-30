@@ -1,0 +1,53 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments & packaging
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+!evaluation/.env.eval.example
+MedicRAG/.env
+MedicRAG/.env.*
+!MedicRAG/.env.example
+evaluation/.env.eval
+*.pem
+*.key
+*.p12
+*credentials*.json
+*service-account*.json
+
+# Local databases, caches & large data artifacts
+data/
+MedicRAG/data/
+*.sqlite
+*.sqlite3
+*.db
+.chroma/
+chroma/
+.huggingface/
+.cache/
+*.log
+
+# Evaluation outputs (keep reference datasets & code)
+evaluation/results/
+
+# IDE, OS & editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
