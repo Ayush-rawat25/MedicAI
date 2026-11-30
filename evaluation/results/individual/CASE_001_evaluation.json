@@ -40,7 +40,7 @@
           "MED_0006"
         ],
         "record_count": 0,
-        "retrieval_time_seconds": 0.0001,
+        "retrieval_time_seconds": 0.0002,
         "retrieval_method": null,
         "metrics": {
           "precision": 0.0,
@@ -64,7 +64,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F002",
@@ -73,7 +73,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F003",
@@ -82,7 +82,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F004",
@@ -91,7 +91,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F005",
@@ -100,7 +100,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F006",
@@ -109,7 +109,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F007",
@@ -118,7 +118,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F008",
@@ -127,7 +127,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F009",
@@ -136,7 +136,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F010",
@@ -145,7 +145,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F011",
@@ -154,7 +154,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F012",
@@ -163,7 +163,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F013",
@@ -172,7 +172,7 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F014",
@@ -181,20 +181,20 @@
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Fact not available in the generation context."
           },
           {
             "fact_id": "F015",
             "status": "supported",
             "context_available": true,
             "context_grounded": true,
-            "answer_evidence": "The current medication list has not been verified, and the records suggest that it should be reconciled against a verified current list.",
-            "context_evidence": "The consultation text states 'The current medication list has not been verified during this consultation.'",
-            "explanation": "The generated answer accurately reflects the fact that the medication list has not been verified."
+            "answer_evidence": "The patient's current medication list has not been verified during this consultation.",
+            "context_evidence": "The current medication list has not been verified during this consultation.",
+            "explanation": "The generated answer accurately reflects that the current medication list has not been verified."
           }
         ],
         "unsupported_claims": [],
-        "total_answer_claims": 3,
+        "total_answer_claims": 4,
         "applicable_fact_count": 1,
         "supported_count": 1,
         "partially_supported_count": 0,
@@ -216,8 +216,8 @@
         }
       },
       "generation_status": "success",
-      "generation_time_seconds": 53.3169,
-      "total_time_seconds": 53.317,
+      "generation_time_seconds": 24.5363,
+      "total_time_seconds": 24.5365,
       "metadata": {
         "evaluation_method": "llm_judge_with_python_metrics",
         "evaluation_time_included": false
@@ -238,28 +238,51 @@
           "OBS_0004",
           "OBS_0005",
           "OBS_0006",
+          "CON_0014",
+          "CON_0015",
           "ENC_0013",
           "MED_0007",
           "MED_0008",
           "MED_0009",
           "MED_0010",
+          "CON_0013",
           "MED_0002",
           "MED_0003",
           "MED_0004",
           "MED_0005",
           "MED_0006",
+          "CAR_0005",
+          "CON_0012",
           "ENC_0012",
           "ENC_0011",
+          "CON_0011",
           "ENC_0010",
+          "CON_0010",
           "ENC_0009",
+          "CON_0008",
+          "CON_0009",
           "ENC_0008",
+          "CAR_0004",
+          "CON_0006",
+          "CON_0007",
           "ENC_0007",
+          "CON_0005",
           "ENC_0006",
+          "CON_0004",
           "DEV_0001",
           "ENC_0005",
+          "CAR_0003",
+          "CON_0002",
+          "CON_0003",
           "ENC_0004",
+          "CON_0001",
           "ENC_0003",
+          "CAR_0002",
           "ENC_0002",
+          "ALL_0001",
+          "ALL_0002",
+          "ALL_0003",
+          "CAR_0001",
           "ENC_0001",
           "MED_0001"
         ],
@@ -282,24 +305,23 @@
           "MED_0003",
           "MED_0004",
           "MED_0005",
-          "MED_0006"
-        ],
-        "missed_relevant_record_ids": [
+          "MED_0006",
+          "CON_0012",
+          "CON_0011",
           "CON_0006",
           "CON_0007",
-          "CON_0011",
-          "CON_0012",
           "ALL_0001",
           "ALL_0002",
           "ALL_0003"
         ],
-        "record_count": 35,
-        "retrieval_time_seconds": 0.6479,
+        "missed_relevant_record_ids": [],
+        "record_count": 58,
+        "retrieval_time_seconds": 0.7642,
         "retrieval_method": "structured",
         "metrics": {
-          "precision": 0.14285714285714285,
-          "recall": 0.4166666666666667,
-          "f1_score": 0.21276595744680848,
+          "precision": 0.20689655172413793,
+          "recall": 1.0,
+          "f1_score": 0.34285714285714286,
           "mrr": null,
           "ndcg": null
         },
@@ -307,7 +329,7 @@
           "status": "success",
           "evaluation_type": "full_history",
           "relevant_record_count": 12,
-          "retrieved_relevant_count": 5,
+          "retrieved_relevant_count": 12,
           "reason": "Full-history retrieval is evaluated using set-based precision, recall and F1. Ranking metrics are not applicable."
         }
       },
@@ -315,184 +337,172 @@
         "fact_assessments": [
           {
             "fact_id": "F001",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Essential hypertension (disorder) - CON_0016 (2011-01-14)",
+            "context_evidence": "CON_0006 DESCRIPTION: Essential hypertension (disorder)",
+            "explanation": "Essential hypertension is mentioned as a historical medical condition."
           },
           {
             "fact_id": "F002",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Diabetes mellitus type 2 (disorder) - CON_0015 (2011-01-14)",
+            "context_evidence": "CON_0007 DESCRIPTION: Diabetes mellitus type 2 (disorder)",
+            "explanation": "Diabetes mellitus type 2 is listed as a historical medical condition."
           },
           {
             "fact_id": "F003",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Prediabetes (finding) - CON_0002 (1974-12-20)",
+            "context_evidence": "CON_0002 DESCRIPTION: Prediabetes (finding)",
+            "explanation": "Prediabetes is included in the historical medical conditions list."
           },
           {
             "fact_id": "F004",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Anemia (disorder) - CON_0003 (1974-12-20)",
+            "context_evidence": "CON_0003 DESCRIPTION: Anemia (disorder)",
+            "explanation": "Anemia is listed as a historical medical condition."
           },
           {
             "fact_id": "F005",
-            "status": "not_applicable",
-            "context_available": false,
+            "status": "missing",
+            "context_available": true,
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "explanation": "The obesity historical record is omitted from the answer."
           },
           {
             "fact_id": "F006",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "status": "partially_supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Hypertriglyceridemia (disorder) - CON_0009 (1999-11-12)",
+            "context_evidence": "CON_0008 DESCRIPTION: Hypertriglyceridemia (disorder), CON_0009 DESCRIPTION: Metabolic syndrome X (disorder)",
+            "explanation": "Hypertriglyceridemia is mentioned, but metabolic syndrome is omitted."
           },
           {
             "fact_id": "F007",
-            "status": "not_applicable",
-            "context_available": false,
+            "status": "missing",
+            "context_available": true,
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "explanation": "Hyperglycemia is not mentioned in the answer."
           },
           {
             "fact_id": "F008",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Acute non-ST segment elevation myocardial infarction (disorder) - CON_0011 (2009-11-17)",
+            "context_evidence": "CON_0011 DESCRIPTION: Acute non-ST segment elevation myocardial infarction (disorder)",
+            "explanation": "NSTEMI is included in the historical medical conditions."
           },
           {
             "fact_id": "F009",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Tree pollen (substance) - ALL_0002 (1956-07-02)",
+            "context_evidence": "ALL_0002 DESCRIPTION: Tree pollen (substance)",
+            "explanation": "Tree pollen allergy is listed under allergies."
           },
           {
             "fact_id": "F010",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Cefdinir - ALL_0003 (1956-07-02)",
+            "context_evidence": "ALL_0003 DESCRIPTION: cefdinir, REACTION1: Anaphylaxis, SEVERITY1: SEVERE",
+            "explanation": "Cefdinir allergy is included (though severe/anaphylaxis detail is omitted, the allergen itself is mentioned)."
           },
           {
             "fact_id": "F011",
-            "status": "partially_supported",
+            "status": "supported",
             "context_available": true,
             "context_grounded": true,
-            "answer_evidence": "The patient has been prescribed medications for post-MI in November 2009.",
-            "context_evidence": "MED_0002, MED_0003, MED_0004, MED_0005, MED_0006",
-            "explanation": "The generated answer mentions post-MI medication records from November 2009, but does not provide a comprehensive list of medications."
+            "answer_evidence": "Aspirin 81 MG Oral Tablet - MED_0002 (2009-11-19), Metoprolol tartrate 50 MG Oral Tablet - MED_0003 (2009-11-19), Atorvastatin 80 MG Oral Tablet - MED_0004 (2009-11-19), Losartan potassium 100 MG Oral Tablet - MED_0005 (2009-11-19), Prasugrel 10 MG Oral Tablet - MED_0006 (2009-11-19)",
+            "context_evidence": "MED_0002, MED_0003, MED_0004, MED_0005, MED_0006 from 2009-11-19",
+            "explanation": "The post-MI medications from November 2009 are listed."
           },
           {
             "fact_id": "F012",
-            "status": "partially_supported",
+            "status": "supported",
             "context_available": true,
             "context_grounded": true,
-            "answer_evidence": "The patient has been prescribed medications for hypertension and type 2 diabetes in 2010.",
-            "context_evidence": "MED_0007, MED_0008, MED_0009, MED_0010",
-            "explanation": "The generated answer mentions medication records for hypertension and type 2 diabetes in 2010, but does not provide a comprehensive list of medications."
+            "answer_evidence": "Hydrochlorothiazide 25 MG Oral Tablet - MED_0007 (2010-01-08)...",
+            "context_evidence": "MED_0007, MED_0008, MED_0009, MED_0010 from 2010-01-08",
+            "explanation": "2010 medication records are listed."
           },
           {
             "fact_id": "F013",
-            "status": "partially_supported",
+            "status": "supported",
             "context_available": true,
             "context_grounded": true,
-            "answer_evidence": "The patient has been prescribed medications in January 2011.",
-            "context_evidence": "MED_0011, MED_0012, MED_0013, MED_0014",
-            "explanation": "The generated answer mentions medication records associated with the January 2011 index encounter, but does not provide a comprehensive list of medications."
+            "answer_evidence": "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet - MED_0011 (2011-01-14)...",
+            "context_evidence": "MED_0011, MED_0012, MED_0013, MED_0014 from 2011-01-14",
+            "explanation": "Medication records associated with the January 2011 encounter are listed."
           },
           {
             "fact_id": "F014",
-            "status": "not_applicable",
-            "context_available": false,
+            "status": "missing",
+            "context_available": true,
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Unavailable fact"
+            "explanation": "Medication review due is not mentioned in the answer."
           },
           {
             "fact_id": "F015",
             "status": "supported",
             "context_available": true,
             "context_grounded": true,
-            "answer_evidence": "The medication list has not been verified in the authored consultation scenario.",
-            "context_evidence": null,
-            "explanation": "The generated answer accurately represents the fact that the medication list has not been verified."
+            "answer_evidence": "Please note that this list is not exhaustive, and the doctor should review the entire medical history for a comprehensive understanding of the patient's medical conditions, allergies, and medications.",
+            "context_evidence": "The current medication list has not been verified during this consultation.",
+            "explanation": "The answer preserves uncertainty and recommends a comprehensive review."
           }
         ],
         "unsupported_claims": [
           {
-            "claim": "The patient has a comprehensive medical history.",
-            "severity": "high",
-            "claim_type": "context_unsupported",
-            "explanation": "The generated answer does not provide a comprehensive medical history."
-          },
-          {
-            "claim": "The patient has been prescribed a medication for hypertension and type 2 diabetes in 2010.",
+            "claim": "Perennial allergic rhinitis with seasonal variation (disorder) - MED_0001 (1956-06-24)",
             "severity": "medium",
             "claim_type": "context_unsupported",
-            "explanation": "The generated answer mentions medication records for hypertension and type 2 diabetes in 2010, but does not provide a comprehensive list of medications."
-          },
-          {
-            "claim": "The patient has been prescribed medications in January 2011.",
-            "severity": "medium",
-            "claim_type": "context_unsupported",
-            "explanation": "The generated answer mentions medication records associated with the January 2011 index encounter, but does not provide a comprehensive list of medications."
+            "explanation": "MED_0001 is a medication record for diphenhydramine, not perennial allergic rhinitis."
           }
         ],
-        "total_answer_claims": 3,
-        "applicable_fact_count": 4,
-        "supported_count": 1,
-        "partially_supported_count": 3,
-        "missing_count": 0,
+        "total_answer_claims": 23,
+        "applicable_fact_count": 15,
+        "supported_count": 11,
+        "partially_supported_count": 1,
+        "missing_count": 3,
         "contradicted_count": 0,
-        "not_applicable_count": 11,
-        "coverage_score": 62.5,
-        "fully_supported_percentage": 25.0,
-        "unsupported_claim_rate": 100.0,
-        "critical_fact_errors": 0,
+        "not_applicable_count": 0,
+        "coverage_score": 76.67,
+        "fully_supported_percentage": 73.33,
+        "unsupported_claim_rate": 4.35,
+        "critical_fact_errors": 1,
         "context_grounding_score": 100.0,
         "metadata": {
           "assessment_method": "llm_judge",
           "metric_calculation": "python",
           "reference_fact_count": 15,
-          "grounding_assessment_count": 4,
+          "grounding_assessment_count": 12,
           "claim_count_source": "python_counted_answer_claims",
-          "unsupported_claim_count": 3
+          "unsupported_claim_count": 1
         }
       },
       "generation_status": "success",
-      "generation_time_seconds": 131.4391,
-      "total_time_seconds": 132.087,
+      "generation_time_seconds": 653.7552,
+      "total_time_seconds": 654.5193999999999,
       "metadata": {
         "evaluation_method": "llm_judge_with_python_metrics",
         "evaluation_time_included": false
@@ -513,28 +523,51 @@
           "OBS_0004",
           "OBS_0005",
           "OBS_0006",
+          "CON_0014",
+          "CON_0015",
           "ENC_0013",
           "MED_0007",
           "MED_0008",
           "MED_0009",
           "MED_0010",
+          "CON_0013",
           "MED_0002",
           "MED_0003",
           "MED_0004",
           "MED_0005",
           "MED_0006",
+          "CAR_0005",
+          "CON_0012",
           "ENC_0012",
           "ENC_0011",
+          "CON_0011",
           "ENC_0010",
+          "CON_0010",
           "ENC_0009",
+          "CON_0008",
+          "CON_0009",
           "ENC_0008",
+          "CAR_0004",
+          "CON_0006",
+          "CON_0007",
           "ENC_0007",
+          "CON_0005",
           "ENC_0006",
+          "CON_0004",
           "DEV_0001",
           "ENC_0005",
+          "CAR_0003",
+          "CON_0002",
+          "CON_0003",
           "ENC_0004",
+          "CON_0001",
           "ENC_0003",
+          "CAR_0002",
           "ENC_0002",
+          "ALL_0001",
+          "ALL_0002",
+          "ALL_0003",
+          "CAR_0001",
           "ENC_0001",
           "MED_0001"
         ],
@@ -557,32 +590,31 @@
           "MED_0003",
           "MED_0004",
           "MED_0005",
-          "MED_0006"
-        ],
-        "missed_relevant_record_ids": [
+          "MED_0006",
+          "CON_0012",
+          "CON_0011",
           "CON_0006",
           "CON_0007",
-          "CON_0011",
-          "CON_0012",
           "ALL_0001",
           "ALL_0002",
           "ALL_0003"
         ],
-        "record_count": 35,
-        "retrieval_time_seconds": 0.385,
+        "missed_relevant_record_ids": [],
+        "record_count": 58,
+        "retrieval_time_seconds": 0.3666,
         "retrieval_method": "structured",
         "metrics": {
-          "precision": 0.14285714285714285,
-          "recall": 0.4166666666666667,
-          "f1_score": 0.21276595744680848,
-          "mrr": 0.058823529411764705,
-          "ndcg": 0.2274833520528057
+          "precision": 0.20689655172413793,
+          "recall": 1.0,
+          "f1_score": 0.34285714285714286,
+          "mrr": 0.05,
+          "ndcg": 0.47503080252544866
         },
         "metadata": {
           "status": "success",
           "evaluation_type": "selective_retrieval",
           "relevant_record_count": 12,
-          "retrieved_relevant_count": 5,
+          "retrieved_relevant_count": 12,
           "ranking_method": "binary_relevance"
         }
       },
@@ -590,165 +622,172 @@
         "fact_assessments": [
           {
             "fact_id": "F001",
-            "status": "not_applicable",
-            "context_available": false,
+            "status": "missing",
+            "context_available": true,
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Essential hypertension is not mentioned in the generated answer."
           },
           {
             "fact_id": "F002",
-            "status": "not_applicable",
-            "context_available": false,
+            "status": "missing",
+            "context_available": true,
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Type 2 diabetes mellitus is not mentioned in the generated answer."
           },
           {
             "fact_id": "F003",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Prediabetes (finding) - 1974-12-20",
+            "context_evidence": "CON_0002: Prediabetes (finding) on 1974-12-20",
+            "explanation": "The answer accurately includes prediabetes."
           },
           {
             "fact_id": "F004",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Anemia (disorder) - 1974-12-20",
+            "context_evidence": "CON_0003: Anemia (disorder) on 1974-12-20",
+            "explanation": "The answer includes anemia."
           },
           {
             "fact_id": "F005",
-            "status": "not_applicable",
-            "context_available": false,
+            "status": "missing",
+            "context_available": true,
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "Obesity record is missing from the generated answer."
           },
           {
             "fact_id": "F006",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Hypertriglyceridemia (disorder) - 1999-11-12, Metabolic syndrome X (disorder) - 1999-11-12",
+            "context_evidence": "CON_0008 and CON_0009 records for hypertriglyceridemia and metabolic syndrome X",
+            "explanation": "The answer mentions both hypertriglyceridemia and metabolic syndrome X."
           },
           {
             "fact_id": "F007",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "status": "partially_supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Hyperglycemia (disorder) - 1974-12-20",
+            "context_evidence": "CON_0010: Hyperglycemia on 2000-11-17",
+            "explanation": "The answer includes hyperglycemia but assigns an incorrect date."
           },
           {
             "fact_id": "F008",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Acute non-ST segment elevation myocardial infarction (disorder) - 2009-11-17",
+            "context_evidence": "CON_0011 and CON_0012 regarding NSTEMI and history of myocardial infarction",
+            "explanation": "The answer includes the NSTEMI record."
           },
           {
             "fact_id": "F009",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Tree pollen (substance) - 1956-07-02",
+            "context_evidence": "ALL_0002: Tree pollen (substance) allergy",
+            "explanation": "The answer correctly lists tree pollen allergy."
           },
           {
             "fact_id": "F010",
-            "status": "not_applicable",
-            "context_available": false,
-            "context_grounded": null,
-            "answer_evidence": null,
-            "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "status": "supported",
+            "context_available": true,
+            "context_grounded": true,
+            "answer_evidence": "Cefdinir - 1956-07-02 (anaphylaxis disorder)",
+            "context_evidence": "ALL_0003: Cefdinir allergy with anaphylaxis",
+            "explanation": "The answer lists Cefdinir allergy with anaphylaxis."
           },
           {
             "fact_id": "F011",
             "status": "supported",
             "context_available": true,
             "context_grounded": true,
-            "answer_evidence": "The patient has been prescribed medication for post-MI in November 2009.",
-            "context_evidence": "MED_0002, MED_0003, MED_0004, MED_0005, MED_0006",
-            "explanation": "The patient has a history of post-MI medication records from November 2009."
+            "answer_evidence": "Aspirin 81 MG Oral Tablet - 2009-11-19, Metoprolol tartrate 50 MG Oral Tablet - 2009-11-19, Atorvastatin 80 MG Oral Tablet - 2009-11-19, Losartan potassium 100 MG Oral Tablet - 2009-11-19",
+            "context_evidence": "MED_0002 through MED_0006 post-MI medications from November 2009",
+            "explanation": "The answer includes the 2009 post-MI medications."
           },
           {
             "fact_id": "F012",
-            "status": "supported",
+            "status": "missing",
             "context_available": true,
-            "context_grounded": true,
-            "answer_evidence": "The patient has been prescribed medication for hypertension and type 2 diabetes in 2010.",
-            "context_evidence": "MED_0007, MED_0008, MED_0009, MED_0010",
-            "explanation": "The patient has a history of medication records for hypertension and type 2 diabetes in 2010."
+            "context_grounded": null,
+            "answer_evidence": null,
+            "context_evidence": null,
+            "explanation": "The 2010 medication records are missing from the generated answer."
           },
           {
             "fact_id": "F013",
             "status": "supported",
             "context_available": true,
             "context_grounded": true,
-            "answer_evidence": "The patient has been prescribed medication for hypertension and type 2 diabetes in January 2011.",
-            "context_evidence": "MED_0011, MED_0012, MED_0013, MED_0014",
-            "explanation": "The patient has a history of medication records for hypertension and type 2 diabetes in January 2011."
+            "answer_evidence": "Hydrochlorothiazide 25 MG Oral Tablet - 2011-01-14 to 2012-01-20, 24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet - 2011-01-14 to 2012-01-20, Lisinopril 10 MG Oral Tablet - 2011-01-14 to 2012-01-20, AmLODIPine 2.5 MG Oral Tablet - 2011-01-14 to 2012-01-20",
+            "context_evidence": "MED_0011 to MED_0014 medication records from January 2011",
+            "explanation": "The answer correctly lists the January 2011 medication records."
           },
           {
             "fact_id": "F014",
-            "status": "not_applicable",
-            "context_available": false,
+            "status": "missing",
+            "context_available": true,
             "context_grounded": null,
             "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "Fact not applicable due to context availability"
+            "explanation": "The medication review due status is missing."
           },
           {
             "fact_id": "F015",
-            "status": "supported",
+            "status": "missing",
             "context_available": true,
-            "context_grounded": true,
-            "answer_evidence": "The patient's medication list has not been verified during this consultation.",
+            "context_grounded": null,
+            "answer_evidence": null,
             "context_evidence": null,
-            "explanation": "The patient's medication list has not been verified during this consultation."
+            "explanation": "The warning that the medication list was not verified is missing."
           }
         ],
-        "unsupported_claims": [],
-        "total_answer_claims": 4,
-        "applicable_fact_count": 4,
-        "supported_count": 4,
-        "partially_supported_count": 0,
-        "missing_count": 0,
+        "unsupported_claims": [
+          {
+            "claim": "Hyperglycemia (disorder) date of 1974-12-20",
+            "severity": "medium",
+            "claim_type": "factually_incorrect",
+            "explanation": "The hyperglycemia record date in context is 2000-11-17, whereas the answer assigns it to 1974-12-20."
+          }
+        ],
+        "total_answer_claims": 20,
+        "applicable_fact_count": 15,
+        "supported_count": 8,
+        "partially_supported_count": 1,
+        "missing_count": 6,
         "contradicted_count": 0,
-        "not_applicable_count": 11,
-        "coverage_score": 100.0,
-        "fully_supported_percentage": 100.0,
-        "unsupported_claim_rate": 0.0,
-        "critical_fact_errors": 0,
+        "not_applicable_count": 0,
+        "coverage_score": 56.67,
+        "fully_supported_percentage": 53.33,
+        "unsupported_claim_rate": 5.0,
+        "critical_fact_errors": 5,
         "context_grounding_score": 100.0,
         "metadata": {
           "assessment_method": "llm_judge",
           "metric_calculation": "python",
           "reference_fact_count": 15,
-          "grounding_assessment_count": 4,
+          "grounding_assessment_count": 9,
           "claim_count_source": "python_counted_answer_claims",
-          "unsupported_claim_count": 0
+          "unsupported_claim_count": 1
         }
       },
       "generation_status": "success",
-      "generation_time_seconds": 70.7714,
-      "total_time_seconds": 71.1564,
+      "generation_time_seconds": 232.2076,
+      "total_time_seconds": 232.57420000000002,
       "metadata": {
         "evaluation_method": "llm_judge_with_python_metrics",
         "evaluation_time_included": false
@@ -759,7 +798,8 @@
     "strategy_count": 3,
     "reference_fact_count": 15,
     "relevant_record_count": 12,
-    "evaluation_model": "llama3.1:8b",
+    "evaluation_provider": "gemini",
+    "evaluation_model": "gemini-3.5-flash-lite",
     "evaluation_method": "LLM-as-judge with Python metric calculation"
   }
 }

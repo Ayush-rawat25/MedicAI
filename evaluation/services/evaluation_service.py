@@ -8,17 +8,21 @@ from MedicRAG.app.generation.llm_service import (
     LLMService,
     LLMServiceError,
 )
-
+from evaluation.config import eval_settings
 from evaluation.schemas.evaluation_schemas import (
+    AnswerEvaluationResult,
+    EvaluationStrategy,
     ExperimentEvaluationRequest,
     ExperimentEvaluationResponse,
-    StrategyEvaluationResult,
-    RetrievalEvaluationResult,
-    RetrievalEvaluationMetrics,
-    AnswerEvaluationResult,
     FactAssessment,
+    RetrievalEvaluationMetrics,
+    RetrievalEvaluationResult,
+    StrategyEvaluationResult,
     UnsupportedClaim,
-    EvaluationStrategy,
+)
+from evaluation.services.gemini_judge import (
+    GeminiJudgeClient,
+    GeminiJudgeError,
 )
 
 logger = logging.getLogger(__name__)
@@ -26,16 +30,6 @@ logger = logging.getLogger(__name__)
 
 class EvaluationServiceError(Exception):
     """Raised when an evaluation operation fails."""
-
-
-class _ApplicableNotApplicableError(Exception):
-    """Internal signal used to trigger a targeted retry when an applicable fact is marked not_applicable."""
-
-    def __init__(self, fact_ids: list[str]):
-        super().__init__(
-            f"Applicable facts marked as not_applicable: {', '.join(fact_ids)}"
-        )
-        self.fact_ids = fact_ids
 
 
 class EvaluationService:
@@ -49,8 +43,19 @@ class EvaluationService:
         self,
         llm_service: LLMService | None = None,
     ):
-        # Reuse the existing application's LLM service.
-        self.llm_service = llm_service or LLMService()
+        self.provider = eval_settings.PROVIDER
+
+        if self.provider == "gemini" and llm_service is None:
+            self.judge_client = GeminiJudgeClient()
+            self.llm_service = None
+        else:
+            self.judge_client = None
+            self.llm_service = llm_service or LLMService(
+                model=eval_settings.OLLAMA_MODEL,
+                host=eval_settings.OLLAMA_HOST,
+                default_num_ctx=eval_settings.NUM_CTX,
+                default_num_predict=eval_settings.NUM_PREDICT,
+            )
 
     # ========================================================
     # MAIN EVALUATION ENTRY POINT
@@ -127,11 +132,14 @@ class EvaluationService:
             else:
                 overall_status = "success"
 
-            eval_model = (
-                getattr(self.llm_service, "default_model", None)
-                or getattr(self.llm_service, "model", None)
-                or "unknown"
-            )
+            if self.judge_client is not None:
+                eval_model = self.judge_client.model
+            else:
+                eval_model = (
+                    getattr(self.llm_service, "model", None)
+                    or eval_settings.OLLAMA_MODEL
+                    or "unknown"
+                )
 
             return ExperimentEvaluationResponse(
                 status=overall_status,
@@ -147,6 +155,9 @@ class EvaluationService:
                         request.reference_dataset.reference_facts
                     ),
                     "relevant_record_count": len(request.relevant_record_ids),
+                    "evaluation_provider": (
+                        "gemini" if self.judge_client is not None else "ollama"
+                    ),
                     "evaluation_model": eval_model,
                     "evaluation_method": (
                         "LLM-as-judge with Python metric calculation"
@@ -154,7 +165,7 @@ class EvaluationService:
                 },
             )
 
-        except LLMServiceError as exc:
+        except (LLMServiceError, GeminiJudgeError) as exc:
             logger.exception("Evaluation LLM failed.")
 
             raise EvaluationServiceError(f"Answer evaluation failed: {exc}") from exc
@@ -409,7 +420,68 @@ class EvaluationService:
         return set(fact.source_record_ids).issubset(available_record_ids)
 
     # ========================================================
-    # 5. ANSWER EVALUATION
+    # 5. HELPERS FOR MISSING / MERGED RETRY RESPONSES
+    # ========================================================
+
+    @staticmethod
+    def _get_missing_fact_ids(
+        parsed_response: dict[str, Any],
+        expected_fact_ids: set[str],
+    ) -> set[str]:
+        raw_assessments = parsed_response.get("fact_assessments")
+        if not isinstance(raw_assessments, list):
+            return set(expected_fact_ids)
+
+        present_ids = {
+            str(item["fact_id"])
+            for item in raw_assessments
+            if isinstance(item, dict) and item.get("fact_id")
+        }
+        return expected_fact_ids - present_ids
+
+    @staticmethod
+    def _merge_parsed_responses(
+        initial: dict[str, Any],
+        retry: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Merge partial retry assessments onto initial parsed response."""
+        merged = dict(initial)
+
+        initial_assessments = initial.get("fact_assessments")
+        retry_assessments = retry.get("fact_assessments")
+
+        if isinstance(retry_assessments, list):
+            base_list = (
+                initial_assessments if isinstance(initial_assessments, list) else []
+            )
+            by_id: dict[str, Any] = {}
+            order: list[str] = []
+
+            for item in base_list:
+                if isinstance(item, dict) and item.get("fact_id"):
+                    fid = str(item["fact_id"])
+                    by_id[fid] = item
+                    order.append(fid)
+
+            for item in retry_assessments:
+                if isinstance(item, dict) and item.get("fact_id"):
+                    fid = str(item["fact_id"])
+                    by_id[fid] = item
+                    if fid not in order:
+                        order.append(fid)
+
+            merged["fact_assessments"] = [by_id[fid] for fid in order]
+
+        if isinstance(retry.get("answer_claims"), list):
+            merged["answer_claims"] = retry["answer_claims"]
+
+        if isinstance(retry.get("unsupported_claims"), list):
+            merged["unsupported_claims"] = retry["unsupported_claims"]
+
+        return merged
+
+    # ========================================================
+    # 6. ANSWER EVALUATION
     # ========================================================
 
     def _invoke_evaluator_llm(
@@ -418,7 +490,7 @@ class EvaluationService:
         strategy: EvaluationStrategy,
         evaluator_input: str,
         missing_keys_retry: set[str] | None = None,
-        not_applicable_retry_ids: list[str] | None = None,
+        missing_fact_ids_retry: set[str] | None = None,
     ) -> tuple[str, dict[str, Any], set[str]]:
         prompt = evaluator_input
         corrections: list[str] = []
@@ -426,39 +498,50 @@ class EvaluationService:
         if missing_keys_retry:
             missing_list = ", ".join(sorted(missing_keys_retry))
             corrections.append(
-                f"Your previous response omitted required top-level JSON keys: "
+                f"Your previous response was empty or omitted required top-level JSON keys: "
                 f"{missing_list}. Return ONLY ONE valid JSON object containing "
                 f"ALL three keys: fact_assessments, unsupported_claims, and "
                 f"answer_claims."
             )
 
-        if not_applicable_retry_ids:
-            ids_str = ", ".join(sorted(not_applicable_retry_ids))
+        if missing_fact_ids_retry:
+            ids_str = ", ".join(sorted(missing_fact_ids_retry))
             corrections.append(
-                f"Facts with context_available=true CANNOT have status "
-                f"'not_applicable'. Re-evaluate {ids_str} (which have "
-                f"context_available=true) using one of: supported, "
-                f"partially_supported, missing, or contradicted."
+                f"Your previous response omitted fact assessments for: {ids_str}. "
+                f"Return ONE valid JSON object with fact_assessments, unsupported_claims, "
+                f"and answer_claims including assessments for {ids_str}."
             )
 
         if corrections:
             joined = "\n- ".join(corrections)
-            prompt = (
-                f"{evaluator_input}\n\n"
-                f"CRITICAL CORRECTION:\n- {joined}"
+            prompt = f"{evaluator_input}\n\nCRITICAL CORRECTION:\n- {joined}"
+
+        system_prompt = self._get_evaluator_system_prompt()
+
+        if self.judge_client is not None:
+            raw_response = self.judge_client.generate_json(
+                system_prompt=system_prompt,
+                user_prompt=prompt,
+                temperature=eval_settings.TEMPERATURE,
+                max_output_tokens=eval_settings.MAX_OUTPUT_TOKENS,
+            )
+        else:
+            estimated_tokens = (len(system_prompt) + len(prompt)) // 3
+            configured_ctx = eval_settings.NUM_CTX
+            num_ctx = max(
+                configured_ctx,
+                min(32768, ((estimated_tokens + 4096) // 2048 + 1) * 2048),
             )
 
-        estimated_tokens = (len(self._get_evaluator_system_prompt()) + len(prompt)) // 3
-        num_ctx = max(8192, min(32768, ((estimated_tokens + 4096) // 2048 + 1) * 2048))
-
-        raw_response = self.llm_service.generate(
-            system_prompt=self._get_evaluator_system_prompt(),
-            user_prompt=prompt,
-            temperature=0.0,
-            json_mode=True,
-            num_ctx=num_ctx,
-            num_predict=4096,
-        )
+            raw_response = self.llm_service.generate(
+                system_prompt=system_prompt,
+                user_prompt=prompt,
+                temperature=eval_settings.TEMPERATURE,
+                model=eval_settings.OLLAMA_MODEL,
+                json_mode=True,
+                num_ctx=num_ctx,
+                num_predict=eval_settings.NUM_PREDICT,
+            )
 
         logger.info(
             "[EVALUATION] Evaluator response received for %s | "
@@ -466,6 +549,9 @@ class EvaluationService:
             strategy,
             len(raw_response) if raw_response else 0,
         )
+
+        if not raw_response or not raw_response.strip():
+            return raw_response or "", {}, set(self.REQUIRED_RESPONSE_KEYS)
 
         parsed_response = self._parse_json_response(raw_response)
 
@@ -513,6 +599,8 @@ class EvaluationService:
                 }
             )
 
+        expected_fact_ids = {item["fact"].fact_id for item in applicable_facts}
+
         evaluator_input = self._build_evaluator_input(
             strategy=strategy,
             query=query,
@@ -538,17 +626,31 @@ class EvaluationService:
             evaluator_input=evaluator_input,
         )
 
-        if missing_keys:
+        missing_fact_ids = self._get_missing_fact_ids(
+            parsed_response,
+            expected_fact_ids,
+        )
+
+        # Retry ONLY if the response is empty or missing required keys / fact assessments.
+        if not parsed_response or missing_keys or missing_fact_ids:
             logger.warning(
-                "[EVALUATION] Evaluator response missing keys on first attempt: %s. "
-                "Retrying once.",
+                "[EVALUATION] Evaluator response empty or missing data on first attempt "
+                "(missing_keys=%s, missing_facts=%s). Retrying once.",
                 sorted(missing_keys),
+                sorted(missing_fact_ids),
             )
-            raw_response, parsed_response, missing_keys = self._invoke_evaluator_llm(
+            raw_response, retry_parsed, _ = self._invoke_evaluator_llm(
                 strategy=strategy,
                 evaluator_input=evaluator_input,
-                missing_keys_retry=missing_keys,
+                missing_keys_retry=missing_keys or None,
+                missing_fact_ids_retry=missing_fact_ids or None,
             )
+
+            if "fact_assessments" not in retry_parsed and "fact_id" in retry_parsed:
+                retry_parsed = {"fact_assessments": [retry_parsed]}
+
+            parsed_response = self._merge_parsed_responses(parsed_response, retry_parsed)
+            missing_keys = self.REQUIRED_RESPONSE_KEYS - set(parsed_response.keys())
 
         if missing_keys:
             logger.error(
@@ -566,38 +668,13 @@ class EvaluationService:
                 + ", ".join(sorted(missing_keys))
             )
 
-        try:
-            return self._build_answer_result(
-                parsed_response=parsed_response,
-                applicable_facts=applicable_facts,
-                strict_applicable_status=True,
-            )
-        except _ApplicableNotApplicableError as exc:
-            logger.warning(
-                "[EVALUATION] Evaluator marked available fact(s) as not_applicable: %s. "
-                "Retrying once with corrective instruction.",
-                exc.fact_ids,
-            )
-            _, retry_parsed, retry_missing = self._invoke_evaluator_llm(
-                strategy=strategy,
-                evaluator_input=evaluator_input,
-                missing_keys_retry=retry_missing if (retry_missing := None) else None,
-                not_applicable_retry_ids=exc.fact_ids,
-            )
-            if retry_missing:
-                raise EvaluationServiceError(
-                    "Evaluator retry response is missing required keys: "
-                    + ", ".join(sorted(retry_missing))
-                )
-
-            return self._build_answer_result(
-                parsed_response=retry_parsed,
-                applicable_facts=applicable_facts,
-                strict_applicable_status=False,
-            )
+        return self._build_answer_result(
+            parsed_response=parsed_response,
+            applicable_facts=applicable_facts,
+        )
 
     # ========================================================
-    # 6. EVALUATOR SYSTEM PROMPT
+    # 7. EVALUATOR SYSTEM PROMPT
     # ========================================================
 
     @staticmethod
@@ -628,37 +705,37 @@ STRICT RULES:
    calculated by Python. Copy it exactly.
 
 5. If context_available is false:
-   - status MUST be "not_applicable".
-   - context_grounded MUST be null.
-   - Do not classify the fact as missing.
-   - Do not penalize the answer for omitting it.
+- status MUST be "not_applicable".
+  - context_grounded MUST be null.
+  - Do not classify the fact as missing.
+  - Do not penalize the answer for omitting it.
 
 6. If context_available is true:
-   - status MUST be one of: supported, partially_supported, missing, contradicted.
-   - status MUST NEVER be "not_applicable" when context_available is true.
+- status MUST be one of: supported, partially_supported, missing, contradicted.
+  - status MUST NEVER be "not_applicable" when context_available is true.
 
 7. Status definitions:
-   - supported: The answer accurately represents the fact.
-   - partially_supported: The answer represents the fact
+- supported: The answer accurately represents the fact.
+  - partially_supported: The answer represents the fact
      but omits an important detail or includes only part of it.
-   - missing: The answer does not mention the applicable fact.
-   - contradicted: The answer explicitly conflicts with the fact.
+- missing: The answer does not mention the applicable fact.
+- contradicted: The answer explicitly conflicts with the fact.
 
 8. For context_grounded:
-   - true: The answer's factual representation is supported
+- true: The answer's factual representation is supported
      by the supplied generation context.
-   - false: The answer makes a claim that is not supported by,
+- false: The answer makes a claim that is not supported by,
      or conflicts with, the supplied generation context.
-   - null: Use for missing and not_applicable assessments.
+- null: Use for missing and not_applicable assessments.
 
 9. Do not confuse database existence with context availability.
    A historical record not included in the supplied context
    is unavailable to that generation strategy.
 
 10. For negative constraints:
-    - If the answer makes no prohibited claim, mark supported.
-    - If the answer makes a prohibited claim, mark contradicted.
-    - Do not penalize omission of a negative constraint.
+- If the answer makes no prohibited claim, mark supported.
+  - If the answer makes a prohibited claim, mark contradicted.
+  - Do not penalize omission of a negative constraint.
 
 11. Medication records do not establish current medication
     adherence. Preserve uncertainty when the consultation
@@ -749,7 +826,7 @@ Do not return additional keys.
 """
 
     # ========================================================
-    # 7. BUILD EVALUATOR INPUT
+    # 8. BUILD EVALUATOR INPUT
     # ========================================================
 
     @staticmethod
@@ -772,10 +849,6 @@ Do not return additional keys.
             if fact.source_record_ids:
                 relevant_source_ids.update(fact.source_record_ids)
             elif item["context_available"]:
-                # If a fact has no source annotations, Python
-                # relies on strategy availability. In this case,
-                # retain all historical context so the judge
-                # has evidence to assess that fact.
                 has_fact_without_source_ids = True
 
         if has_fact_without_source_ids:
@@ -855,17 +928,16 @@ IMPORTANT:
 """
 
     # ========================================================
-    # 8. PARSE EVALUATOR JSON
+    # 9. PARSE EVALUATOR JSON
     # ========================================================
 
     @classmethod
     def _parse_json_response(cls, raw_response: str) -> dict[str, Any]:
         if not isinstance(raw_response, str) or not raw_response.strip():
-            raise EvaluationServiceError("Evaluator returned an empty response.")
+            return {}
 
         cleaned = raw_response.strip()
 
-        # Remove Markdown code fences.
         cleaned = (
             re.sub(
                 r"```(?:json)?",
@@ -917,7 +989,6 @@ IMPORTANT:
                 if item_text.lower() in {"none", "null", "n/a", "[]"}:
                     continue
 
-                # Strip optional "F001: " prefix before inline JSON object.
                 prefixed_json = re.match(
                     r"^[A-Za-z0-9_-]+\s*:\s*(\{.*\})\s*$", item_text
                 )
@@ -960,11 +1031,11 @@ IMPORTANT:
                 continue
 
         if not candidates:
-            logger.error(
-                "No valid JSON object found. Raw response:\n%s",
+            logger.warning(
+                "No valid JSON object found in evaluator response. Raw response:\n%s",
                 raw_response,
             )
-            raise EvaluationServiceError("Could not parse evaluator JSON.")
+            return {}
 
         for candidate in candidates:
             if required_keys.issubset(candidate.keys()):
@@ -986,7 +1057,7 @@ IMPORTANT:
         return best_candidate
 
     # ========================================================
-    # 9. VALIDATE TOTAL CLAIM COUNT
+    # 10. VALIDATE TOTAL CLAIM COUNT
     # ========================================================
 
     @staticmethod
@@ -994,16 +1065,6 @@ IMPORTANT:
         parsed_response: dict[str, Any],
         unsupported_claim_count: int,
     ) -> tuple[int, str]:
-        """
-        Count answer_claims in Python.
-
-        Backward compatibility:
-        If answer_claims is missing, accept a valid
-        total_answer_claims integer from the evaluator.
-
-        Never silently substitute zero.
-        """
-
         answer_claims = parsed_response.get("answer_claims")
 
         if answer_claims is not None:
@@ -1053,14 +1114,13 @@ IMPORTANT:
         return total, source
 
     # ========================================================
-    # 10. VALIDATE ASSESSMENTS AND CALCULATE METRICS
+    # 11. VALIDATE ASSESSMENTS AND CALCULATE METRICS
     # ========================================================
 
     def _build_answer_result(
         self,
         parsed_response: dict[str, Any],
         applicable_facts: list[dict[str, Any]],
-        strict_applicable_status: bool = True,
     ) -> AnswerEvaluationResult:
 
         raw_assessments = parsed_response.get("fact_assessments")
@@ -1073,7 +1133,6 @@ IMPORTANT:
         expected_facts = {item["fact"].fact_id: item for item in applicable_facts}
 
         assessments_by_id = {}
-        invalid_not_applicable_ids: list[str] = []
 
         # ----------------------------------------------------
         # VALIDATE EACH ASSESSMENT
@@ -1096,30 +1155,33 @@ IMPORTANT:
             if fact_id in assessments_by_id:
                 raise EvaluationServiceError(f"Duplicate assessment: {fact_id}")
 
-            expected_available = expected_facts[fact_id]["context_available"]
+            fact_entry = expected_facts[fact_id]
+            expected_available = fact_entry["context_available"]
+            fact_obj = fact_entry["fact"]
 
             # Python is the source of truth for availability.
             assessment_data = dict(raw)
-
             assessment_data["context_available"] = expected_available
 
             if not expected_available:
-                # Unavailable facts cannot be evaluated.
                 assessment_data["status"] = "not_applicable"
                 assessment_data["context_grounded"] = None
 
             elif assessment_data.get("status") == "not_applicable":
-                if strict_applicable_status:
-                    invalid_not_applicable_ids.append(fact_id)
-                    continue
-
+                coerced_status = (
+                    "supported"
+                    if getattr(fact_obj, "is_negative_constraint", False)
+                    else "missing"
+                )
                 logger.warning(
-                    "Coercing 'not_applicable' to 'missing' for available fact %s "
-                    "after retry.",
+                    "Coercing 'not_applicable' to '%s' for available fact %s without LLM retry.",
+                    coerced_status,
                     fact_id,
                 )
-                assessment_data["status"] = "missing"
-                assessment_data["context_grounded"] = None
+                assessment_data["status"] = coerced_status
+                assessment_data["context_grounded"] = (
+                    True if coerced_status == "supported" else None
+                )
 
             try:
                 assessment = FactAssessment.model_validate(assessment_data)
@@ -1130,9 +1192,6 @@ IMPORTANT:
                 ) from exc
 
             assessments_by_id[fact_id] = assessment
-
-        if invalid_not_applicable_ids and strict_applicable_status:
-            raise _ApplicableNotApplicableError(invalid_not_applicable_ids)
 
         # ----------------------------------------------------
         # CHECK FOR OMITTED FACTS

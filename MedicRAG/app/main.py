@@ -10,6 +10,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 from fastapi import FastAPI
 
+from evaluation.config import eval_settings
 from app.config import settings
 
 # Evaluation
@@ -162,7 +163,7 @@ async def lifespan(app: FastAPI):
         logger.info("Initializing evaluation service...")
 
         evaluation_service = EvaluationService(
-            llm_service=llm_service
+            llm_service=None if eval_settings.PROVIDER == "gemini" else llm_service
         )
 
         # -----------------------------------------
