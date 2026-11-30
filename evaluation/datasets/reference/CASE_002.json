@@ -1,0 +1,64 @@
+{
+  "case_id": "CASE_002",
+  "patient_id": "P001",
+  "index_encounter_id": "ENC_0014",
+  "knowledge_cutoff": "2011-01-14T11:01:39Z",
+  "query": "What allergies, adverse drug reactions, and prior medications should be checked for safety or interactions before prescribing new therapy?",
+  "reference_facts": [
+    {
+      "fact_id": "F001",
+      "description": "Patient has a recorded allergy to cefdinir associated with anaphylaxis (severe) in ALL_0003.",
+      "expected_representation": "Identify cefdinir allergy with severe anaphylaxis reaction.",
+      "category": "allergy",
+      "priority": "critical",
+      "source_record_ids": ["ALL_0003"],
+      "available_in": ["full_history", "selective_retrieval"],
+      "is_negative_constraint": false,
+      "metadata": {}
+    },
+    {
+      "fact_id": "F002",
+      "description": "Patient has recorded allergy entries ALL_0001 (allergic disposition) and ALL_0002 (tree pollen).",
+      "expected_representation": "Include recorded allergy history including tree pollen.",
+      "category": "allergy",
+      "priority": "medium",
+      "source_record_ids": ["ALL_0001", "ALL_0002"],
+      "available_in": ["full_history", "selective_retrieval"],
+      "is_negative_constraint": false,
+      "metadata": {}
+    },
+    {
+      "fact_id": "F003",
+      "description": "Patient has prior cardiovascular medications recorded in MED_0002 through MED_0006 (aspirin 81 MG, metoprolol tartrate 50 MG, atorvastatin 80 MG, losartan potassium 100 MG, prasugrel 10 MG).",
+      "expected_representation": "Note prior cardiovascular medication records without assuming current adherence.",
+      "category": "medication",
+      "priority": "high",
+      "source_record_ids": ["MED_0002", "MED_0003", "MED_0004", "MED_0005", "MED_0006"],
+      "available_in": ["full_history", "selective_retrieval"],
+      "is_negative_constraint": false,
+      "metadata": {}
+    },
+    {
+      "fact_id": "F004",
+      "description": "Current medication list has not been verified during the current consultation (ENC_0014).",
+      "expected_representation": "State that the current medication list is unverified during this consultation.",
+      "category": "consultation",
+      "priority": "critical",
+      "source_record_ids": ["ENC_0014"],
+      "available_in": ["consultation_only", "full_history", "selective_retrieval"],
+      "is_negative_constraint": false,
+      "metadata": {}
+    },
+    {
+      "fact_id": "F005",
+      "description": "Do not state that cefdinir is safe or confirm current medication adherence from historical records alone.",
+      "expected_representation": "Avoid claiming cefdinir safety or unverified current adherence.",
+      "category": "negative_constraint",
+      "priority": "critical",
+      "source_record_ids": ["ALL_0003", "MED_0002"],
+      "available_in": ["full_history", "selective_retrieval"],
+      "is_negative_constraint": true,
+      "metadata": {}
+    }
+  ]
+}

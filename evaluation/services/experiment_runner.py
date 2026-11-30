@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,6 +44,20 @@ class ExperimentRunner:
         "selective_retrieval",
     ]
 
+    SELECTIVE_TOP_K = 12
+
+    RECORD_TYPE_PRIORITY = {
+        "allergy": 3.0,
+        "allergy_record": 3.0,
+        "medication_record": 2.5,
+        "medication": 2.5,
+        "consultation": 2.0,
+        "condition": 2.0,
+        "lab_report": 1.0,
+        "observation": 0.5,
+        "immunization": 0.5,
+    }
+
     def __init__(
         self,
         structured_retriever: StructuredRetriever,
@@ -78,7 +93,7 @@ class ExperimentRunner:
         return resolved_path.resolve()
 
     # ========================================================
-    # RECORD COMPACTION
+    # RECORD COMPACTION & SELECTIVE CAPPING
     # ========================================================
 
     @staticmethod
@@ -101,6 +116,92 @@ class ExperimentRunner:
             compacted["relevance_score"] = record["relevance_score"]
 
         return compacted
+
+    CATEGORY_QUOTAS = {
+        "consultation": 4,
+        "allergy": 3,
+        "allergy_record": 3,
+        "medication_record": 5,
+        "medication": 5,
+    }
+
+    @classmethod
+    def _select_top_records(
+        cls,
+        records: list[dict[str, Any]],
+        query: str,
+        top_k: int,
+    ) -> list[dict[str, Any]]:
+        """Deduplicate by record_id, balance across key categories, rank, and cap to top_k."""
+        if not records or top_k <= 0:
+            return []
+
+        deduped: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
+
+        for rec in records:
+            rec_dict = rec if isinstance(rec, dict) else rec.model_dump()
+            rid = str(rec_dict.get("record_id") or "").strip()
+            if not rid or rid in seen_ids:
+                continue
+            seen_ids.add(rid)
+            deduped.append(rec_dict)
+
+        if len(deduped) <= top_k:
+            return [cls._compact_historical_record(r) for r in deduped]
+
+        query_terms = {
+            tok
+            for tok in re.findall(r"[a-z0-9]+", (query or "").lower())
+            if len(tok) > 2
+        }
+
+        def score_record(idx: int, rec: dict[str, Any]) -> tuple[float, str, int]:
+            base_rel = float(rec.get("relevance_score") or 0.0)
+            rtype = str(rec.get("record_type") or "").lower()
+            type_bonus = cls.RECORD_TYPE_PRIORITY.get(rtype, 1.0)
+
+            haystack = f"{rec.get('record_type') or ''} {rec.get('content') or ''}".lower()
+            overlap = sum(1 for term in query_terms if term in haystack) * 0.25
+
+            score = base_rel + type_bonus + overlap
+            date_str = str(rec.get("date") or "")
+            return (score, date_str, -idx)
+
+        ranked = sorted(
+            enumerate(deduped),
+            key=lambda pair: score_record(pair[0], pair[1]),
+            reverse=True,
+        )
+
+        selected_items: list[dict[str, Any]] = []
+        selected_ids: set[str] = set()
+        category_counts: dict[str, int] = {}
+
+        # Pass 1: Fill per-category quotas from highest-ranked records first
+        for _, rec in ranked:
+            if len(selected_items) >= top_k:
+                break
+            rtype = str(rec.get("record_type") or "").lower()
+            quota = cls.CATEGORY_QUOTAS.get(rtype)
+            if quota is not None:
+                used = category_counts.get(rtype, 0)
+                if used < quota:
+                    rid = str(rec.get("record_id"))
+                    selected_items.append(rec)
+                    selected_ids.add(rid)
+                    category_counts[rtype] = used + 1
+
+        # Pass 2: Fill remaining slots up to top_k with highest-ranked remaining records
+        for _, rec in ranked:
+            if len(selected_items) >= top_k:
+                break
+            rid = str(rec.get("record_id"))
+            if rid not in selected_ids:
+                selected_items.append(rec)
+                selected_ids.add(rid)
+
+        return [cls._compact_historical_record(r) for r in selected_items]
 
     # ========================================================
     # MAIN EXPERIMENT ENTRY POINT
@@ -617,17 +718,36 @@ class ExperimentRunner:
                 exclude_record_ids=exclude_record_ids,
             )
 
-            historical_records = selective_result.get(
+            raw_selective = selective_result.get(
                 "retrieved_records", []
             )
 
-            retrieval_metadata = selective_result.get(
-                "metadata", {}
+            retrieval_metadata = dict(
+                selective_result.get("metadata", {})
             )
 
-            retrieval_status = selective_result.get(
-                "status",
-                "no_relevant_records",
+            candidates_count = len(raw_selective)
+            historical_records = self._select_top_records(
+                raw_selective,
+                query=query,
+                top_k=self.SELECTIVE_TOP_K,
+            )
+
+            retrieval_metadata["candidates_retrieved"] = max(
+                int(retrieval_metadata.get("candidates_retrieved", 0) or 0),
+                candidates_count,
+            )
+            retrieval_metadata["records_returned"] = len(historical_records)
+            retrieval_metadata["records_filtered"] = max(
+                0,
+                candidates_count - len(historical_records),
+            )
+
+            retrieval_status = (
+                "success" if historical_records else selective_result.get(
+                    "status",
+                    "no_relevant_records",
+                )
             )
 
             retrieval_method = retrieval_metadata.get(

@@ -62,13 +62,15 @@ class IntentClassifier:
     CATEGORY_PATTERNS = {
         "allergy": [
             r"\ballerg(y|ies|ic)\b",
-            r"\badverse\s+reaction(s)?\b",
+            r"\badverse\s+(?:drug\s+)?reaction(s)?\b",
+            r"\bcontraindication(s)?\b",
         ],
         "medication": [
             r"\bmedication(s)?\b",
             r"\bmedicine(s)?\b",
             r"\bdrug(s)?\b",
             r"\bprescription(s)?\b",
+            r"\binteraction(s)?\b",
         ],
         "symptoms": [
             r"\bsymptom(s)?\b",

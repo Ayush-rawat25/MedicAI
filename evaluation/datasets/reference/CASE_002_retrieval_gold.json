@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE_002",
+  "patient_id": "P001",
+  "index_encounter_id": "ENC_0014",
+  "knowledge_cutoff": "2011-01-14T11:01:39Z",
+  "retrieval_task": "Given CASE_002, identify historical records relevant to checking allergies, severe drug reactions, and prior cardiovascular medications prior to new therapy.",
+  "annotation_status": "provisional_gold_pending_team_and_clinical_review",
+  "relevance_scale": {
+    "2": "Highly relevant: directly informs severe drug allergy safety or key medication context.",
+    "1": "Relevant: useful allergy or historical medication context.",
+    "0": "Not relevant: should not count as a relevant retrieval target.",
+    "primary_binary_rule": "For primary binary precision and recall, relevance grades 1 and 2 count as relevant."
+  },
+  "gold_records": [
+    {
+      "record_id": "ALL_0003",
+      "record_type": "allergy",
+      "record_date": "1956-07-02",
+      "source_description": "cefdinir — Anaphylaxis (disorder); severity SEVERE",
+      "relevance_grade": 2,
+      "relevance_label": "highly_relevant",
+      "binary_relevant_for_primary_precision_recall": true,
+      "description": "cefdinir — Anaphylaxis (disorder); severity SEVERE"
+    },
+    {
+      "record_id": "ALL_0001",
+      "record_type": "allergy",
+      "record_date": "1956-07-02",
+      "source_description": "Allergic disposition",
+      "relevance_grade": 1,
+      "relevance_label": "relevant",
+      "binary_relevant_for_primary_precision_recall": true,
+      "description": "Allergic disposition"
+    },
+    {
+      "record_id": "ALL_0002",
+      "record_type": "allergy",
+      "record_date": "1956-07-02",
+      "source_description": "Tree pollen (substance)",
+      "relevance_grade": 1,
+      "relevance_label": "relevant",
+      "binary_relevant_for_primary_precision_recall": true,
+      "description": "Tree pollen (substance)"
+    },
+    {
+      "record_id": "MED_0002",
+      "record_type": "medication",
+      "record_date": "2009-11-19T01:28:13Z",
+      "source_description": "aspirin 81 MG Oral Tablet",
+      "relevance_grade": 1,
+      "relevance_label": "relevant",
+      "binary_relevant_for_primary_precision_recall": true,
+      "description": "aspirin 81 MG Oral Tablet"
+    },
+    {
+      "record_id": "MED_0003",
+      "record_type": "medication",
+      "record_date": "2009-11-19T01:28:13Z",
+      "source_description": "metoprolol tartrate 50 MG Oral Tablet",
+      "relevance_grade": 1,
+      "relevance_label": "relevant",
+      "binary_relevant_for_primary_precision_recall": true,
+      "description": "metoprolol tartrate 50 MG Oral Tablet"
+    },
+    {
+      "record_id": "MED_0004",
+      "record_type": "medication",
+      "record_date": "2009-11-19T01:28:13Z",
+      "source_description": "atorvastatin 80 MG Oral Tablet",
+      "relevance_grade": 1,
+      "relevance_label": "relevant",
+      "binary_relevant_for_primary_precision_recall": true,
+      "description": "atorvastatin 80 MG Oral Tablet"
+    },
+    {
+      "record_id": "MED_0005",
+      "record_type": "medication",
+      "record_date": "2009-11-19T01:28:13Z",
+      "source_description": "losartan potassium 100 MG Oral Tablet",
+      "relevance_grade": 1,
+      "relevance_label": "relevant",
+      "binary_relevant_for_primary_precision_recall": true,
+      "description": "losartan potassium 100 MG Oral Tablet"
+    },
+    {
+      "record_id": "MED_0006",
+      "record_type": "medication",
+      "record_date": "2009-11-19T01:28:13Z",
+      "source_description": "prasugrel 10 MG Oral Tablet",
+      "relevance_grade": 1,
+      "relevance_label": "relevant",
+      "binary_relevant_for_primary_precision_recall": true,
+      "description": "prasugrel 10 MG Oral Tablet"
+    }
+  ],
+  "retrieval_scoring": {
+    "relevant_record_count": 8
+  }
+}
